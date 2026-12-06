@@ -24,7 +24,7 @@ func skiplineGeneric2(b []byte) (int, int) {
 	if len(b) == 0 {
 		return -1, 0
 	}
-	_, _ = b[len(b)-1], table[math.MaxUint8-1]
+	_, _ = b[len(b)-1], table[math.MaxUint8]
 	for i := 0; i < len(b); i++ {
 		if table[b[i]] {
 			return i, finalize(b, i)
