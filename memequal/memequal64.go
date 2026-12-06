@@ -6,6 +6,9 @@ import (
 )
 
 func Equal64(a, b []uint64) bool {
+	if len(a) != len(b) {
+		return false
+	}
 	return memequal64(a, b)
 }
 
