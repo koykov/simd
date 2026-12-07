@@ -5,15 +5,15 @@ import "golang.org/x/sys/cpu"
 var funcAMD64 func([]uint64, []uint64) int
 
 func init() {
-	if cpu.X86.HasAVX512F && cpu.X86.HasAVX512VPOPCNTDQ {
+	if cpu.X86.HasAVX512VPOPCNTDQ {
 		funcAMD64 = hammingAVX512
 		return
 	}
-	if cpu.X86.HasAVX2 {
+	if cpu.X86.HasAVX2 && cpu.X86.HasPOPCNT {
 		funcAMD64 = hammingAVX2
 		return
 	}
-	if cpu.X86.HasSSE2 {
+	if cpu.X86.HasSSE2 && cpu.X86.HasPOPCNT {
 		funcAMD64 = hammingSSE2
 		return
 	}
