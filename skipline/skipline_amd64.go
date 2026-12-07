@@ -1,3 +1,5 @@
+//go:build amd64 && gc && !purego && !appengine
+
 package skipline
 
 import "golang.org/x/sys/cpu"

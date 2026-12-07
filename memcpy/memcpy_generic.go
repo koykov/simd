@@ -2,6 +2,6 @@
 
 package memcpy
 
-func memcpy64(data []uint64) {
-	memcpy64Generic(data)
+func memcpy64(dst, src []uint64) {
+	memcpy64Generic(dst, src)
 }
