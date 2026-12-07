@@ -2,10 +2,10 @@
 
 package xorkey
 
-func xorkey32(data, key []byte) {
+func encode32(data, key []byte) {
 	encodeGeneric(data, key)
 }
 
-func xorkey64(data, key []byte) {
+func encode64(data, key []byte) {
 	encodeGeneric(data, key)
 }

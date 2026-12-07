@@ -11,6 +11,7 @@ func init() {
 		return
 	}
 	func32AMD64 = encodeGeneric
+	func64AMD64 = encodeGeneric
 }
 
 func encode32(dst, src []byte) {
