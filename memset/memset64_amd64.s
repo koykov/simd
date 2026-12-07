@@ -185,7 +185,19 @@ huge_setting:
     VPINSRQ $1, AX, X0, X0    // X0 = [val, val]
     VPBROADCASTQ X0, Y0       // Y0 = [val, val, val, val]
     VMOVDQA Y0, Y1
+    MOVQ    DI, R8
+    NEGQ    R8
+    ANDQ    $63, R8
+    SHRQ    $3, R8
+    JZ      huge_aligned
+    SUBQ    R8, CX
+huge_align:
+    MOVQ    AX, (DI)
+    ADDQ    $8, DI
+    DECQ    R8
+    JNZ     huge_align
 
+huge_aligned:
     // main loop - 256 bytes (32 items) per iteration
     MOVQ    CX, DX
     SHRQ    $5, DX            // DX = len(p) / 32
@@ -209,13 +221,17 @@ huge_loop:
     ANDQ    $31, CX           // remains in CX (0-31)
     JZ      done
 
-    // process rest of items
+    // process rest of items (0-31): 16 with YMM, then tail_avx2 (0-15)
 huge_tail:
+    CMPQ    CX, $16
+    JB      tail_avx2
     VMOVDQU Y0, (DI)
     VMOVDQU Y1, 32(DI)
     VMOVDQU Y0, 64(DI)
     VMOVDQU Y1, 96(DI)
-    JMP     done
+    ADDQ    $128, DI
+    SUBQ    $16, CX
+    JMP     tail_avx2
 
     // process short inputs (0-15 items)
 small:
@@ -360,7 +376,19 @@ huge_setting:
     VPINSRQ $1, AX, X0, X0    // X0 = [val, val]
     VPBROADCASTQ X0, Z0       // Z0 = [val x8]
     VMOVDQA64 Z0, Z1
+    MOVQ    DI, R8
+    NEGQ    R8
+    ANDQ    $63, R8
+    SHRQ    $3, R8
+    JZ      huge_aligned
+    SUBQ    R8, CX
+huge_align:
+    MOVQ    AX, (DI)
+    ADDQ    $8, DI
+    DECQ    R8
+    JNZ     huge_align
 
+huge_aligned:
     // main loop - process 512 bytes (64 items) per iteration
     MOVQ    CX, DX
     SHRQ    $6, DX            // DX = len(p) / 64

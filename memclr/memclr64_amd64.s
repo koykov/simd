@@ -176,7 +176,19 @@ huge_clearing:
     VZEROUPPER
     VPXOR   Y0, Y0, Y0        // clear YMM0
     VPXOR   Y1, Y1, Y1        // clear YMM1
+    MOVQ    DI, AX
+    NEGQ    AX
+    ANDQ    $63, AX
+    SHRQ    $3, AX
+    JZ      huge_aligned
+    SUBQ    AX, CX
+huge_align:
+    MOVQ    $0, (DI)
+    ADDQ    $8, DI
+    DECQ    AX
+    JNZ     huge_align
 
+huge_aligned:
     // main loop - 256 bytes (32 items) per iteration
     MOVQ    CX, DX
     SHRQ    $5, DX            // DX = DX >> 5
@@ -200,13 +212,17 @@ huge_loop:
     ANDQ    $31, CX           // remains in CX (0-31)
     JZ      done
 
-    // process rest of items
+    // process rest of items (0-31): 16 with YMM, then tail_avx2 (0-15)
 huge_tail:
+    CMPQ    CX, $16
+    JB      tail_avx2
     VMOVDQU Y0, (DI)
     VMOVDQU Y1, 32(DI)
     VMOVDQU Y0, 64(DI)
     VMOVDQU Y1, 96(DI)
-    JMP     done
+    ADDQ    $128, DI
+    SUBQ    $16, CX
+    JMP     tail_avx2
 
     // process short inputs (0-15 items)
 small:
@@ -346,7 +362,19 @@ done_avx512:
 huge_clearing:
     VPXORQ  Z0, Z0, Z0        // ZMM0
     VPXORQ  Z1, Z1, Z1        // ZMM1
+    MOVQ    DI, AX
+    NEGQ    AX
+    ANDQ    $63, AX
+    SHRQ    $3, AX
+    JZ      huge_aligned
+    SUBQ    AX, CX
+huge_align:
+    MOVQ    $0, (DI)
+    ADDQ    $8, DI
+    DECQ    AX
+    JNZ     huge_align
 
+huge_aligned:
     // main loop - process 512 bytes (64 items) per iteration
     MOVQ    CX, DX
     SHRQ    $6, DX            // DX = DX >> 6
