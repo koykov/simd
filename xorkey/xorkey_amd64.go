@@ -25,7 +25,7 @@ func encode64(dst, src []byte) {
 }
 
 //go:noescape
-func encode32AVX2([]byte, []byte)
+func encode32AVX2(data, key []byte)
 
 //go:noescape
-func encode64AVX2([]byte, []byte)
+func encode64AVX2(data, key []byte)

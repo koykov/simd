@@ -27,10 +27,10 @@ func memclr64(p []uint64) {
 }
 
 //go:noescape
-func memclrSSE2([]uint64)
+func memclrSSE2(p []uint64)
 
 //go:noescape
-func memclrAVX2([]uint64)
+func memclrAVX2(p []uint64)
 
 //go:noescape
-func memclrAVX512([]uint64)
+func memclrAVX512(p []uint64)

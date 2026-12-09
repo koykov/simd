@@ -27,10 +27,10 @@ func memequal64(a, b []uint64) bool {
 }
 
 //go:noescape
-func memequalSSE2([]uint64, []uint64) bool
+func memequalSSE2(a, b []uint64) bool
 
 //go:noescape
-func memequalAVX2([]uint64, []uint64) bool
+func memequalAVX2(a, b []uint64) bool
 
 //go:noescape
-func memequalAVX512([]uint64, []uint64) bool
+func memequalAVX512(a, b []uint64) bool

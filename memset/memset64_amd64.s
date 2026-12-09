@@ -2,7 +2,7 @@
 
 // func memsetSSE2(p []uint64, val uint64)
 TEXT ·memsetSSE2(SB), NOSPLIT, $0-32
-    MOVQ    p_data+0(FP), DI   // DI = &p[0]
+    MOVQ    p_base+0(FP), DI   // DI = &p[0]
     MOVQ    p_len+8(FP), CX    // CX = len(p)
     MOVQ    val+24(FP), AX     // AX = val
 
@@ -103,7 +103,7 @@ lt2_small:
 
 // func memsetAVX2(p []uint64, val uint64)
 TEXT ·memsetAVX2(SB), NOSPLIT, $0-32
-    MOVQ    p_data+0(FP), DI   // DI = &p[0]
+    MOVQ    p_base+0(FP), DI   // DI = &p[0]
     MOVQ    p_len+8(FP), CX    // CX = len(p)
     MOVQ    val+24(FP), AX     // AX = val
 
@@ -288,7 +288,7 @@ done:
 
 // func memsetAVX512(p []uint64, val uint64)
 TEXT ·memsetAVX512(SB), NOSPLIT, $0-32
-    MOVQ    p_data+0(FP), DI   // DI = &p[0]
+    MOVQ    p_base+0(FP), DI   // DI = &p[0]
     MOVQ    p_len+8(FP), CX    // CX = len(p)
     MOVQ    val+24(FP), AX     // AX = val
 

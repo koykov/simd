@@ -27,10 +27,10 @@ func indextoken(b []byte) int {
 }
 
 //go:noescape
-func indextokenSSE2([]byte) int
+func indextokenSSE2(b []byte) int
 
 //go:noescape
-func indextokenAVX2([]byte) int
+func indextokenAVX2(b []byte) int
 
 //go:noescape
-func indextokenAVX512([]byte) int
+func indextokenAVX512(b []byte) int

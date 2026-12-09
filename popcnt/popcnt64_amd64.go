@@ -27,10 +27,10 @@ func count(data []uint64) uint64 {
 }
 
 //go:noescape
-func countSSE2([]uint64) uint64
+func countSSE2(data []uint64) uint64
 
 //go:noescape
-func countAVX2([]uint64) uint64
+func countAVX2(data []uint64) uint64
 
 //go:noescape
-func countAVX512([]uint64) uint64
+func countAVX512(data []uint64) uint64

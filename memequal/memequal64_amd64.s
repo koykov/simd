@@ -1,10 +1,10 @@
 #include "textflag.h"
 
 // func memequalSSE2(a []uint64, b []uint64) bool
-TEXT ·memequalSSE2(SB), NOSPLIT, $0-48
+TEXT ·memequalSSE2(SB), NOSPLIT, $0-49
     MOVQ a_len+8(FP), CX
-    MOVQ a_data+0(FP), SI
-    MOVQ b_data+24(FP), DI
+    MOVQ a_base+0(FP), SI
+    MOVQ b_base+24(FP), DI
 
     TESTQ CX, CX
     JZ     eq
@@ -86,10 +86,10 @@ neq:
     RET
 
 // func memequalAVX2(a []uint64, b []uint64) bool
-TEXT ·memequalAVX2(SB), NOSPLIT, $0-48
+TEXT ·memequalAVX2(SB), NOSPLIT, $0-49
     MOVQ a_len+8(FP), CX
-    MOVQ a_data+0(FP), SI
-    MOVQ b_data+24(FP), DI
+    MOVQ a_base+0(FP), SI
+    MOVQ b_base+24(FP), DI
 
     TESTQ CX, CX
     JZ     eq
@@ -146,10 +146,10 @@ neq:
     RET
 
 // func memequalAVX512(a []uint64, b []uint64) bool
-TEXT ·memequalAVX512(SB), NOSPLIT, $0-48
+TEXT ·memequalAVX512(SB), NOSPLIT, $0-49
     MOVQ a_len+8(FP), CX
-    MOVQ a_data+0(FP), SI
-    MOVQ b_data+24(FP), DI
+    MOVQ a_base+0(FP), SI
+    MOVQ b_base+24(FP), DI
 
     TESTQ CX, CX
     JZ     eq
