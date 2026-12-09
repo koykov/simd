@@ -37,19 +37,44 @@ tail:
 
     MOVQ R8, R11
     SUBQ R9, R11
-    MOVOU (SI)(R11*1), X0
-    MOVOU (DI)(R11*1), X1
 
-    PCMPEQB X0, X1
-    PMOVMSKB X1, R12
-
-    MOVQ $1, R13
-    MOVQ R9, CX
-    SHLQ CX, R13
-    SUBQ $1, R13
-
-    ANDQ R13, R12
+tail_8:
+    CMPQ R9, $8
+    JB   tail_4
+    MOVQ (SI)(R11*1), R12
+    MOVQ (DI)(R11*1), R13
     CMPQ R12, R13
+    JNE  neq
+    ADDQ $8, R11
+    SUBQ $8, R9
+    JMP  tail_8
+
+tail_4:
+    CMPQ R9, $4
+    JB   tail_2
+    MOVL (SI)(R11*1), R12
+    MOVL (DI)(R11*1), R13
+    CMPL R12, R13
+    JNE  neq
+    ADDQ $4, R11
+    SUBQ $4, R9
+
+tail_2:
+    CMPQ R9, $2
+    JB   tail_1
+    MOVW (SI)(R11*1), R12
+    MOVW (DI)(R11*1), R13
+    CMPW R12, R13
+    JNE  neq
+    ADDQ $2, R11
+    SUBQ $2, R9
+
+tail_1:
+    CMPQ R9, $1
+    JB   eq
+    MOVB (SI)(R11*1), R12
+    MOVB (DI)(R11*1), R13
+    CMPB R12, R13
     JNE  neq
 
 eq:
