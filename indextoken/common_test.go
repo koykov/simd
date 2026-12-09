@@ -32,7 +32,7 @@ func testfn(t *testing.T, fn func([]byte) int) {
 	for i := 0; i < len(stages); i++ {
 		st := &stages[i]
 		t.Run(strconv.Itoa(len(st.data)), func(t *testing.T) {
-			pos := fn(st.data)
+			pos := indexcall(st.data, fn)
 			if pos != st.pos {
 				t.Errorf("got %d, want %d", pos, st.pos)
 			}
@@ -57,7 +57,7 @@ func benchfn(b *testing.B, fn func([]byte) int) {
 			b.ReportAllocs()
 			b.SetBytes(int64(len(st.data)))
 			for i := 0; i < b.N; i++ {
-				fn(st.data)
+				indexcall(st.data, fn)
 			}
 		})
 	}
