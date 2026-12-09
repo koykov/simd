@@ -1,11 +1,19 @@
 package memcpy
 
 // Copy64 copies contents of src to dst.
-// !CAUTION: length of dst must be greater of equal to length of src. You must ensure that.
+// !CAUTION: overlap isn't supported.
 func Copy64(dst, src []uint64) {
-	memcpy64(dst, src)
+	mx := mini(len(dst), len(src))
+	memcpy64(dst[:mx], src[:mx])
 }
 
 func memcpy64Generic(dst, src []uint64) {
 	copy(dst, src)
+}
+
+func mini(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

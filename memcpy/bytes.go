@@ -3,8 +3,10 @@ package memcpy
 import "unsafe"
 
 // Copy copies src to dst.
-// !CAUTION: length of dst must be greater of equal to length of src. You must ensure that.
+// !CAUTION: overlap isn't supported.
 func Copy(dst, src []byte) {
+	mx := mini(len(dst), len(src))
+	dst, src = dst[:mx], src[:mx]
 	const blocksz = 32
 	n := len(src)
 	if n == 0 {
