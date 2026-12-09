@@ -7,7 +7,7 @@ import "golang.org/x/sys/cpu"
 var funcAMD64 func([]uint64, []uint64) bool
 
 func init() {
-	if cpu.X86.HasAVX512F && cpu.X86.HasAVX512BW {
+	if cpu.X86.HasAVX512F {
 		funcAMD64 = memequalAVX512
 		return
 	}

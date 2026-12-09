@@ -147,88 +147,82 @@ neq:
 
 // func memequalAVX512(a []uint64, b []uint64) bool
 TEXT ·memequalAVX512(SB), NOSPLIT, $0-49
-    MOVQ a_len+8(FP), CX
     MOVQ a_base+0(FP), SI
     MOVQ b_base+24(FP), DI
+    MOVQ a_len+8(FP), CX
 
     TESTQ CX, CX
-    JZ     eq
+    JZ    eq
 
-    MOVQ CX, BX
-    SHLQ $3, BX
+    MOVQ $0xFF, AX
+    KMOVQ AX, K1
 
-    CMPQ BX, $64
-    JB    fallback
+    // 4 zmm blocks (256 bytes) per iteration
+loop256:
+    CMPQ CX, $32
+    JB   loop64
 
-    PCALIGN $32
+    VMOVDQU64 (SI), Z0
+    VMOVDQU64 (DI), Z1
+    VPCMPEQQ Z1, Z0, K1, K2
+    KMOVQ K2, AX
+    CMPQ AX, $0xFF
+    JNE  not_equal
+
+    VMOVDQU64 64(SI), Z2
+    VMOVDQU64 64(DI), Z3
+    VPCMPEQQ Z3, Z2, K1, K2
+    KMOVQ K2, AX
+    CMPQ AX, $0xFF
+    JNE  not_equal
+
+    VMOVDQU64 128(SI), Z4
+    VMOVDQU64 128(DI), Z5
+    VPCMPEQQ Z5, Z4, K1, K2
+    KMOVQ K2, AX
+    CMPQ AX, $0xFF
+    JNE  not_equal
+
+    VMOVDQU64 192(SI), Z6
+    VMOVDQU64 192(DI), Z7
+    VPCMPEQQ Z7, Z6, K1, K2
+    KMOVQ K2, AX
+    CMPQ AX, $0xFF
+    JNE  not_equal
+
+    ADDQ $256, SI
+    ADDQ $256, DI
+    SUBQ $32, CX
+    JMP  loop256
+
 loop64:
-    CMPQ BX, $64
-    JB    fallback
+    CMPQ CX, $8
+    JB   tail
 
-    VMOVDQU (SI), Y0
-    VMOVDQU (DI), Y1
-    VMOVDQU 32(SI), Y2
-    VMOVDQU 32(DI), Y3
-
-    // Сравниваем
-    VPCMPEQB Y1, Y0, Y4
-    VPCMPEQB Y3, Y2, Y5
-    VPAND Y4, Y5, Y6
-
-    VPMOVMSKB Y6, DX
-    CMPL DX, $0xFFFFFFFF
+    VMOVDQU64 (SI), Z0
+    VMOVDQU64 (DI), Z1
+    VPCMPEQQ Z1, Z0, K1, K2
+    KMOVQ K2, AX
+    CMPQ AX, $0xFF
     JNE  not_equal
 
     ADDQ $64, SI
     ADDQ $64, DI
-    SUBQ $64, BX
+    SUBQ $8, CX
     JMP  loop64
 
-fallback:
-    CMPQ BX, $32
-    JB   sse2
+tail:
+    TESTQ CX, CX
+    JZ   eq
 
-    VMOVDQU (SI), Y0
-    VMOVDQU (DI), Y1
-    VPCMPEQB Y1, Y0, Y2
-    VPMOVMSKB Y2, DX
-    CMPL DX, $0xFFFFFFFF
+    MOVQ (SI), AX
+    CMPQ (DI), AX
     JNE  not_equal
 
-    ADDQ $32, SI
-    ADDQ $32, DI
-    SUBQ $32, BX
-    JMP  fallback
-
-sse2:
-    CMPQ BX, $16
-    JB   bytes
-
-    MOVOU (SI), X0
-    MOVOU (DI), X1
-    PCMPEQB X1, X0
-    PMOVMSKB X0, DX
-    CMPL DX, $0xFFFF
-    JNE  not_equal
-
-    ADDQ $16, SI
-    ADDQ $16, DI
-    SUBQ $16, BX
-    JMP  sse2
-
-bytes:
-    CMPQ BX, $0
-    JE   eq
-
-    MOVB (SI), R8
-    MOVB (DI), R9
-    CMPB R8, R9
-    JNE  not_equal
-
-    INCQ SI
-    INCQ DI
-    DECQ BX
-    JMP  bytes
+    ADDQ $8, SI
+    ADDQ $8, DI
+    DECQ CX
+    JMP  tail
 
 eq:
     MOVB $1, ret+48(FP)
