@@ -27,10 +27,10 @@ func memcpy64(dst, src []uint64) {
 }
 
 //go:noescape
-func memcpySSE2([]uint64, []uint64)
+func memcpySSE2(dst, src []uint64)
 
 //go:noescape
-func memcpyAVX2([]uint64, []uint64)
+func memcpyAVX2(dst, src []uint64)
 
 //go:noescape
-func memcpyAVX512([]uint64, []uint64)
+func memcpyAVX512(dst, src []uint64)

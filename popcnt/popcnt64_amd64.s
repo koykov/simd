@@ -2,8 +2,8 @@
 
 // SSE2 version
 TEXT ·countSSE2(SB), NOSPLIT, $0-32
-    MOVQ data+0(FP), SI   // point to slice start
-    MOVQ len+8(FP), CX    // slice length
+    MOVQ data_base+0(FP), SI   // point to slice start
+    MOVQ data_len+8(FP), CX    // slice length
     XORQ AX, AX           // reset accumulator
 
     // Use POPCNT for all elements (fallback)
@@ -22,8 +22,8 @@ done:
 
 // AVX-2 version
 TEXT ·countAVX2(SB), NOSPLIT, $0-32
-    MOVQ data+0(FP), SI   // point to slice start
-    MOVQ len+8(FP), CX    // slice length
+    MOVQ data_base+0(FP), SI   // point to slice start
+    MOVQ data_len+8(FP), CX    // slice length
     XORQ AX, AX           // reset accumulator
 
     // Check if we have at least 4 elements
@@ -71,8 +71,8 @@ done:
 
 // AVX-512 version
 TEXT ·countAVX512(SB), NOSPLIT, $0-32
-    MOVQ data+0(FP), SI   // point to slice start (SI = &data[0])
-    MOVQ len+8(FP), CX    // slice len (CX = len(data))
+    MOVQ data_base+0(FP), SI   // point to slice start (SI = &data[0])
+    MOVQ data_len+8(FP), CX    // slice len (CX = len(data))
     XORQ AX, AX           // reset acc (AX = 0)
 
     // check if slice len is less than 8

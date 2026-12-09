@@ -1,7 +1,7 @@
 #include "textflag.h"
 
 // func notSSE2(a []uint64)
-TEXT ·notSSE2(SB),NOSPLIT,$0-32
+TEXT ·notSSE2(SB),NOSPLIT,$0-24
     MOVQ    a_base+0(FP), SI     // SI = &a[0]
     MOVQ    a_len+8(FP), CX      // CX = len(a)
 
@@ -47,7 +47,7 @@ done:
     RET
 
 // func notAVX2(a []uint64)
-TEXT ·notAVX2(SB),NOSPLIT,$0-32
+TEXT ·notAVX2(SB),NOSPLIT,$0-24
     MOVQ    a_base+0(FP), SI     // SI = pointer to a[0]
     MOVQ    a_len+8(FP), CX      // CX = length of slice
 
@@ -96,7 +96,7 @@ done:
     RET
 
 // func notAVX512(a []uint64)
-TEXT ·notAVX512(SB),NOSPLIT,$0-32
+TEXT ·notAVX512(SB),NOSPLIT,$0-24
     MOVQ    a_base+0(FP), SI     // SI = pointer to a[0]
     MOVQ    a_len+8(FP), CX      // CX = length of slice
 

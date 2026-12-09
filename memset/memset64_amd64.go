@@ -27,10 +27,10 @@ func memset64(p []uint64, value uint64) {
 }
 
 //go:noescape
-func memsetSSE2([]uint64, uint64)
+func memsetSSE2(p []uint64, val uint64)
 
 //go:noescape
-func memsetAVX2([]uint64, uint64)
+func memsetAVX2(p []uint64, val uint64)
 
 //go:noescape
-func memsetAVX512([]uint64, uint64)
+func memsetAVX512(p []uint64, val uint64)

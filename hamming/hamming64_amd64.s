@@ -1,7 +1,7 @@
 #include "textflag.h"
 
 // func hammingSSE2(a, b []uint64) int
-TEXT ·hammingSSE2(SB),NOSPLIT,$0-48
+TEXT ·hammingSSE2(SB),NOSPLIT,$0-56
     MOVQ    a_base+0(FP), SI     // SI = &a[0]
     MOVQ    b_base+24(FP), DI    // DI = &b[0]
     MOVQ    a_len+8(FP), CX      // CX = len(a)
@@ -87,7 +87,7 @@ done:
     RET
 
 // func hammingAVX2(a, b []uint64) int
-TEXT ·hammingAVX2(SB),NOSPLIT,$0-48
+TEXT ·hammingAVX2(SB),NOSPLIT,$0-56
     MOVQ a_base+0(FP), SI
     MOVQ b_base+24(FP), DI
     MOVQ a_len+8(FP), CX
@@ -211,7 +211,7 @@ done:
     RET
 
 // func hammingAVX512(a, b []uint64) int
-TEXT ·hammingAVX512(SB),NOSPLIT,$0-48
+TEXT ·hammingAVX512(SB),NOSPLIT,$0-56
     MOVQ a_base+0(FP), SI     // Pointer to array a
     MOVQ b_base+24(FP), DI    // Pointer to array b
     MOVQ a_len+8(FP), CX      // Length of arrays

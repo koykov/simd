@@ -27,10 +27,10 @@ func indexbytene(b []byte, x byte) int {
 }
 
 //go:noescape
-func indexbyteneSSE2([]byte, byte) int
+func indexbyteneSSE2(b []byte, x byte) int
 
 //go:noescape
-func indexbyteneAVX2([]byte, byte) int
+func indexbyteneAVX2(b []byte, x byte) int
 
 //go:noescape
-func indexbyteneAVX512([]byte, byte) int
+func indexbyteneAVX512(b []byte, x byte) int

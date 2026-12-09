@@ -2,7 +2,7 @@
 
 // func memclrSSE2(p []uint64)
 TEXT ·memclrSSE2(SB), NOSPLIT, $0-24
-    MOVQ    p_data+0(FP), DI   // point to slice start (DI = &p[0])
+    MOVQ    p_base+0(FP), DI   // point to slice start (DI = &p[0])
     MOVQ    p_len+8(FP), CX    // slice len (CX = len(p))
 
     // process short inputs (less than 8)
@@ -99,7 +99,7 @@ lt2_small:
 
 // func memclrAVX2(p []uint64)
 TEXT ·memclrAVX2(SB), NOSPLIT, $0-24
-    MOVQ    p_data+0(FP), DI   // point to slice start (DI = &p[0])
+    MOVQ    p_base+0(FP), DI   // point to slice start (DI = &p[0])
     MOVQ    p_len+8(FP), CX    // slice len (CX = len(p))
 
     // check for huge inputs (>16MB)
@@ -279,7 +279,7 @@ done:
 
 // func memclrAVX512(p []uint64)
 TEXT ·memclrAVX512(SB), NOSPLIT, $0-24
-    MOVQ    p_data+0(FP), DI   // point to slice start (DI = &p[0])
+    MOVQ    p_base+0(FP), DI   // point to slice start (DI = &p[0])
     MOVQ    p_len+8(FP), CX    // slice len (CX = len(p))
 
     // check huge inputs (>16MB)
