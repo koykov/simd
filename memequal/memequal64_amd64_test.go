@@ -48,7 +48,7 @@ func TestEqual64(t *testing.T) {
 	if cpu.X86.HasAVX2 {
 		t.Run("avx2", func(t *testing.T) { testfn(t, memequalAVX2) })
 	}
-	if cpu.X86.HasAVX512F && cpu.X86.HasAVX512BW {
+	if cpu.X86.HasAVX512F {
 		t.Run("avx512", func(t *testing.T) { testfn(t, memequalAVX512) })
 	}
 }
@@ -73,7 +73,7 @@ func BenchmarkEqual64(b *testing.B) {
 	if cpu.X86.HasAVX2 {
 		b.Run("avx2", func(b *testing.B) { benchfn(b, memequalAVX2) })
 	}
-	if cpu.X86.HasAVX512F && cpu.X86.HasAVX512BW {
+	if cpu.X86.HasAVX512F {
 		b.Run("avx512", func(b *testing.B) { benchfn(b, memequalAVX512) })
 	}
 }
