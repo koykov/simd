@@ -29,10 +29,10 @@ func init() {
 
 func TestCopy(t *testing.T) {
 	testfn := func(t *testing.T, fn func([]uint64, []uint64)) {
-		for i := 0; i < len(stages); i++ {
-			st := stages[i]
+		for i := 0; i < len(bstages); i++ {
+			st := bstages[i]
 			t.Run(strconv.Itoa(len(st.dst)), func(t *testing.T) {
-				fn(st.dst, st.src)
+				memcpycall(st.dst, st.src, fn)
 				for j := 0; j < len(st.src); j++ {
 					if st.dst[j] != st.src[j] {
 						t.Errorf("mismatch found, position %d", j)
@@ -81,13 +81,13 @@ func TestIntegrity(t *testing.T) {
 
 func BenchmarkCopy(b *testing.B) {
 	benchfn := func(b *testing.B, fn func([]uint64, []uint64)) {
-		for i := 0; i < len(stages); i++ {
-			st := stages[i]
+		for i := 0; i < len(bstages); i++ {
+			st := bstages[i]
 			b.Run(strconv.Itoa(len(st.dst)), func(b *testing.B) {
 				b.ReportAllocs()
-				b.SetBytes(int64(len(st.dst) * 8))
+				b.SetBytes(int64(len(st.dst)))
 				for j := 0; j < b.N; j++ {
-					fn(st.dst, st.src)
+					memcpycall(st.dst, st.src, fn)
 				}
 			})
 		}
