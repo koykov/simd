@@ -80,11 +80,17 @@ func TestEncode(t *testing.T) {
 		if cpu.X86.HasAVX2 {
 			t.Run("avx2", func(t *testing.T) { testfn(t, k32, encode32AVX2) })
 		}
+		if cpu.X86.HasAVX512F {
+			t.Run("avx512", func(t *testing.T) { testfn(t, k32, encode32AVX512) })
+		}
 	})
 	t.Run("64", func(t *testing.T) {
 		t.Run("generic", func(t *testing.T) { testfn(t, k64, encodeGeneric) })
 		if cpu.X86.HasAVX2 {
 			t.Run("avx2", func(t *testing.T) { testfn(t, k64, encode64AVX2) })
+		}
+		if cpu.X86.HasAVX512F {
+			t.Run("avx512", func(t *testing.T) { testfn(t, k64, encode64AVX512) })
 		}
 	})
 }
@@ -110,11 +116,17 @@ func BenchmarkEncode(b *testing.B) {
 		if cpu.X86.HasAVX2 {
 			b.Run("avx2", func(b *testing.B) { benchfn(b, k32, encode32AVX2) })
 		}
+		if cpu.X86.HasAVX512F {
+			b.Run("avx512", func(b *testing.B) { benchfn(b, k32, encode32AVX512) })
+		}
 	})
 	b.Run("64", func(b *testing.B) {
 		b.Run("generic", func(b *testing.B) { benchfn(b, k64, encodeGeneric) })
 		if cpu.X86.HasAVX2 {
 			b.Run("avx2", func(b *testing.B) { benchfn(b, k64, encode64AVX2) })
+		}
+		if cpu.X86.HasAVX512F {
+			b.Run("avx512", func(b *testing.B) { benchfn(b, k64, encode64AVX512) })
 		}
 	})
 }
