@@ -105,7 +105,7 @@ func (t *Tokenizer[T]) NextLH(b T) (lo, hi uint64) {
 }
 
 func (t *Tokenizer[T]) Reset() {
-	t.off = 0
+	t.off = t.off & flagAll
 }
 
 func (t *Tokenizer[T]) offm() uint64 {
