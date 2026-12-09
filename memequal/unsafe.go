@@ -3,7 +3,7 @@ package memequal
 import "unsafe"
 
 // EqualUnsafe checks equality of given bytes arrays with length.
-func EqualUnsafe(a, b unsafe.Pointer, len_ int) {
+func EqualUnsafe(a, b unsafe.Pointer, len_ int) bool {
 	type sh struct {
 		p    uintptr
 		l, c int
@@ -12,5 +12,5 @@ func EqualUnsafe(a, b unsafe.Pointer, len_ int) {
 	ba := *(*[]byte)(unsafe.Pointer(&ha))
 	hb := sh{p: uintptr(b), l: len_, c: len_}
 	bb := *(*[]byte)(unsafe.Pointer(&hb))
-	Equal(ba, bb)
+	return Equal(ba, bb)
 }
