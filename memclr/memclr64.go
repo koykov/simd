@@ -6,6 +6,9 @@ func Clear64(p []uint64) {
 }
 
 func memclr64Generic(p []uint64) {
+	if len(p) == 0 {
+		return
+	}
 	_ = p[len(p)-1]
 	for i := 0; i < len(p); i++ {
 		p[i] = 0
