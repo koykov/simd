@@ -5,7 +5,7 @@ Collection of various vectorised functions. Currently supported functions:
 * [Popcnt](popcnt) - count number of set bits in arrays of 64-bit unsigned integers or bytes
 * [Memclr](memclr) - clear arrays of 64-bit unsigned integers or bytes
 * [Memcpy](memcpy) - copy arrays of 64-bit unsigned integers or bytes
-* [Memset](memclr) - fill arrays of 64-bit unsigned integers or bytes
+* [Memset](memset) - fill arrays of 64-bit unsigned integers or bytes
 * [Memequal](memequal) - check equality of arrays of 64-bit unsigned integers or bytes
 * [Hamming](hamming) - calculate Hamming distance of 64-bit unsigned integers or bytes
 * [SkipLine](skipline) - find end of line in multi-line bytes slice
