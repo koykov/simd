@@ -13,6 +13,7 @@ Collection of various vectorised functions. Currently supported functions:
 * [Indextoken](indextoken) - find position of next token in bytes slice
 * [Xorkey](xorkey) - apply XOR operation over data using given key
 * [Base32](base32) - base32 encoding/decoding
+* [Base64](base64) - base64 encoding/decoding
 * ...
 
 ## Supported architectures/instructions
