@@ -22,12 +22,31 @@ func Encode(dst, src []byte) int {
 	return encode(dst, src, stdTable)
 }
 
+// AppendEncode appends the base32 encoding of src to dst and returns the
+// extended buffer.
+func AppendEncode(dst, src []byte) []byte {
+	n := EncodedLen(len(src))
+	off := len(dst)
+	dst = grow(dst, n)
+	encode(dst[off:], src, stdTable)
+	return dst
+}
+
 // EncodeHex is like Encode but uses the extended hex alphabet.
 func EncodeHex(dst, src []byte) int {
 	if len(dst) < EncodedLen(len(src)) {
 		panic("base32: output buffer too small")
 	}
 	return encode(dst, src, hexTable)
+}
+
+// AppendEncodeHex is like AppendEncode but uses the extended hex alphabet.
+func AppendEncodeHex(dst, src []byte) []byte {
+	n := EncodedLen(len(src))
+	off := len(dst)
+	dst = grow(dst, n)
+	encode(dst[off:], src, hexTable)
+	return dst
 }
 
 // Decode decodes src using the standard alphabet and writes at most
@@ -41,12 +60,46 @@ func Decode(dst, src []byte) (int, error) {
 	return decode(dst, src, stdTable)
 }
 
+// AppendDecode appends the base32 decoding of src to dst and returns the
+// extended buffer. If src is malformed or incorrectly padded, AppendDecode
+// returns dst unchanged.
+func AppendDecode(dst, src []byte) []byte {
+	n := decodedLenNoPad(src)
+	off := len(dst)
+	dst = grow(dst, n)
+	w, err := decode(dst[off:], src, stdTable)
+	if err != nil {
+		return dst[:off]
+	}
+	return dst[:off+w]
+}
+
 // DecodeHex is like Decode but uses the extended hex alphabet.
 func DecodeHex(dst, src []byte) (int, error) {
 	if len(dst) < DecodedLen(len(src)) {
 		panic("base32: output buffer too small")
 	}
 	return decode(dst, src, hexTable)
+}
+
+// AppendDecodeHex is like AppendDecode but uses the extended hex alphabet.
+func AppendDecodeHex(dst, src []byte) []byte {
+	n := decodedLenNoPad(src)
+	off := len(dst)
+	dst = grow(dst, n)
+	w, err := decode(dst[off:], src, hexTable)
+	if err != nil {
+		return dst[:off]
+	}
+	return dst[:off+w]
+}
+
+func decodedLenNoPad(src []byte) int {
+	n := len(src)
+	for n > 0 && src[n-1] == '=' {
+		n--
+	}
+	return n/8*5 + n%8*5/8
 }
 
 func libstdenc(dst, src []byte, a *table) int {
@@ -56,4 +109,14 @@ func libstdenc(dst, src []byte, a *table) int {
 
 func libstddec(dst, src []byte, a *table) (int, error) {
 	return a.std.Decode(dst, src)
+}
+
+func grow(b []byte, n int) []byte {
+	off := len(b)
+	if cap(b)-off >= n {
+		b = b[:off+n]
+	} else {
+		b = append(b, make([]byte, n)...)
+	}
+	return b
 }
