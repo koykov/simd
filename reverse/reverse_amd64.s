@@ -1,0 +1,214 @@
+#include "textflag.h"
+
+// func reverseSSE2(b []byte)
+TEXT ·reverseSSE2(SB), NOSPLIT, $0-24
+	MOVQ b_base+0(FP), SI
+	MOVQ b_len+8(FP), CX
+	MOVQ SI, DI
+	ADDQ CX, DI
+
+	CMPQ CX, $32
+	JB   middle
+
+loop:
+	MOVOU (SI), X0
+	MOVOU -16(DI), X2
+
+	PSHUFD $0x1b, X0, X0
+	MOVO X0, X1
+	PSLLL $16, X0
+	PSRLL $16, X1
+	POR X1, X0
+	MOVO X0, X1
+	PSLLW $8, X0
+	PSRLW $8, X1
+	POR X1, X0
+
+	PSHUFD $0x1b, X2, X2
+	MOVO X2, X3
+	PSLLL $16, X2
+	PSRLL $16, X3
+	POR X3, X2
+	MOVO X2, X3
+	PSLLW $8, X2
+	PSRLW $8, X3
+	POR X3, X2
+
+	MOVOU X2, (SI)
+	MOVOU X0, -16(DI)
+
+	ADDQ $16, SI
+	SUBQ $16, DI
+	SUBQ $32, CX
+	CMPQ CX, $32
+	JAE  loop
+
+middle:
+	CMPQ SI, DI
+	JAE  done
+	MOVB (SI), AL
+	MOVB -1(DI), BL
+	MOVB BL, (SI)
+	MOVB AL, -1(DI)
+	INCQ SI
+	DECQ DI
+	JMP  middle
+
+done:
+	RET
+
+// func reverseSSSE3(b []byte)
+TEXT ·reverseSSSE3(SB), NOSPLIT, $0-24
+	MOVQ b_base+0(FP), SI
+	MOVQ b_len+8(FP), CX
+	MOVQ SI, DI
+	ADDQ CX, DI
+
+	MOVQ $0x08090a0b0c0d0e0f, AX
+	MOVQ AX, X7
+	MOVQ $0x0001020304050607, AX
+	MOVQ AX, X6
+	PUNPCKLQDQ X6, X7
+
+	CMPQ CX, $32
+	JB   middle
+
+loop:
+	MOVOU (SI), X0
+	MOVOU -16(DI), X2
+	PSHUFB X7, X0
+	PSHUFB X7, X2
+	MOVOU X2, (SI)
+	MOVOU X0, -16(DI)
+
+	ADDQ $16, SI
+	SUBQ $16, DI
+	SUBQ $32, CX
+	CMPQ CX, $32
+	JAE  loop
+
+middle:
+	CMPQ SI, DI
+	JAE  done
+	MOVB (SI), AL
+	MOVB -1(DI), BL
+	MOVB BL, (SI)
+	MOVB AL, -1(DI)
+	INCQ SI
+	DECQ DI
+	JMP  middle
+
+done:
+	RET
+
+// func reverseAVX2(b []byte)
+TEXT ·reverseAVX2(SB), NOSPLIT, $0-24
+	MOVQ b_base+0(FP), SI
+	MOVQ b_len+8(FP), CX
+	MOVQ SI, DI
+	ADDQ CX, DI
+
+	CMPQ CX, $64
+	JB   middle
+
+loop:
+	VMOVDQU (SI), Y0
+	VMOVDQU -32(DI), Y2
+
+	VPERMQ $0x1b, Y0, Y0
+	VPSHUFD $0xb1, Y0, Y0
+	VPSLLD $16, Y0, Y1
+	VPSRLD $16, Y0, Y3
+	VPOR Y1, Y3, Y0
+	VPSLLW $8, Y0, Y1
+	VPSRLW $8, Y0, Y3
+	VPOR Y1, Y3, Y0
+
+	VPERMQ $0x1b, Y2, Y2
+	VPSHUFD $0xb1, Y2, Y2
+	VPSLLD $16, Y2, Y1
+	VPSRLD $16, Y2, Y3
+	VPOR Y1, Y3, Y2
+	VPSLLW $8, Y2, Y1
+	VPSRLW $8, Y2, Y3
+	VPOR Y1, Y3, Y2
+
+	VMOVDQU Y2, (SI)
+	VMOVDQU Y0, -32(DI)
+
+	ADDQ $32, SI
+	SUBQ $32, DI
+	SUBQ $64, CX
+	CMPQ CX, $64
+	JAE  loop
+
+middle:
+	CMPQ SI, DI
+	JAE  done
+	MOVB (SI), AL
+	MOVB -1(DI), BL
+	MOVB BL, (SI)
+	MOVB AL, -1(DI)
+	INCQ SI
+	DECQ DI
+	JMP  middle
+
+done:
+	VZEROUPPER
+	RET
+
+// func reverseAVX512(b []byte)
+TEXT ·reverseAVX512(SB), NOSPLIT, $0-24
+	MOVQ b_base+0(FP), SI
+	MOVQ b_len+8(FP), CX
+	MOVQ SI, DI
+	ADDQ CX, DI
+
+	CMPQ CX, $128
+	JB   middle
+
+loop:
+	VMOVDQU64 (SI), Z0
+	VMOVDQU64 -64(DI), Z2
+
+	VPSHUFD $0x1b, Z0, Z0
+	VPSLLD $16, Z0, Z1
+	VPSRLD $16, Z0, Z3
+	VPORQ Z1, Z3, Z0
+	VPSLLW $8, Z0, Z1
+	VPSRLW $8, Z0, Z3
+	VPORQ Z1, Z3, Z0
+	VSHUFI64X2 $0x1b, Z0, Z0, Z0
+
+	VPSHUFD $0x1b, Z2, Z2
+	VPSLLD $16, Z2, Z1
+	VPSRLD $16, Z2, Z3
+	VPORQ Z1, Z3, Z2
+	VPSLLW $8, Z2, Z1
+	VPSRLW $8, Z2, Z3
+	VPORQ Z1, Z3, Z2
+	VSHUFI64X2 $0x1b, Z2, Z2, Z2
+
+	VMOVDQU64 Z2, (SI)
+	VMOVDQU64 Z0, -64(DI)
+
+	ADDQ $64, SI
+	SUBQ $64, DI
+	SUBQ $128, CX
+	CMPQ CX, $128
+	JAE  loop
+
+middle:
+	CMPQ SI, DI
+	JAE  done
+	MOVB (SI), AL
+	MOVB -1(DI), BL
+	MOVB BL, (SI)
+	MOVB AL, -1(DI)
+	INCQ SI
+	DECQ DI
+	JMP  middle
+
+done:
+	VZEROUPPER
+	RET
