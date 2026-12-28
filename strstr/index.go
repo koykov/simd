@@ -27,6 +27,11 @@ func Index(s, sep []byte) int {
 	return index(s, sep)
 }
 
+// Contains reports whether subslice is within b.
+func Contains(b, subslice []byte) bool {
+	return Index(b, subslice) >= 0
+}
+
 func indexGeneric(s, sep []byte) int {
 	return bytes.Index(s, sep)
 }
