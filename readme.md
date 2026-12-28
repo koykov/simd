@@ -14,6 +14,7 @@ Collection of various vectorised functions. Currently supported functions:
 * [Countbyte](countbyte) - count occurrences of given byte in bytes slice
 * [Reverse](reverse) - reverse bytes slice in place
 * [Vector](vector) - vectorised float32/float64 distance and multiplication operations
+* [Strstr](strstr) - find position of given byte slice in bytes slice
 * [Xorkey](xorkey) - apply XOR operation over data using given key
 * [Base32](base32) - base32 encoding/decoding
 * [Base64](base64) - base64 encoding/decoding
