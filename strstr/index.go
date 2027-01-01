@@ -32,6 +32,16 @@ func Contains(b, subslice []byte) bool {
 	return Index(b, subslice) >= 0
 }
 
+// HasPrefix reports whether the byte slice s begins with prefix.
+func HasPrefix(s, prefix []byte) bool {
+	return len(s) >= len(prefix) && memequal.Equal(s[:len(prefix)], prefix)
+}
+
+// HasSuffix reports whether the byte slice s ends with suffix.
+func HasSuffix(s, suffix []byte) bool {
+	return len(s) >= len(suffix) && memequal.Equal(s[len(s)-len(suffix):], suffix)
+}
+
 func indexGeneric(s, sep []byte) int {
 	return bytes.Index(s, sep)
 }
